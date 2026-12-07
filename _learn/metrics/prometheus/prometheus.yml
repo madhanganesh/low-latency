@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s        # how often Prometheus pulls; also the finest time resolution you get
+
+scrape_configs:
+  - job_name: otel-collector
+    # Keep the job/instance labels the collector sets from each app's service.name,
+    # instead of overwriting them with "otel-collector".
+    honor_labels: true
+    static_configs:
+      - targets: ["otel-collector:8889"]

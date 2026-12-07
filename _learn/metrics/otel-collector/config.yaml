@@ -1,0 +1,43 @@
+# The collector receives telemetry from the apps (push, OTLP), processes it and fans it out.
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+
+processors:
+  batch: {}
+  # Tail sampling: wait until a trace is complete, then decide whether to keep it.
+  # Keeps every slow or failed trace plus 5% of the rest, so the interesting ones are never lost.
+  # (Head sampling in the app decides up front, before it knows whether the request will be slow.)
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow
+        type: latency
+        latency: { threshold_ms: 100 }
+      - name: baseline
+        type: probabilistic
+        probabilistic: { sampling_percentage: 5 }
+
+exporters:
+  # Exposes metrics at :8889/metrics for Prometheus to scrape (pull).
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls: { insecure: true }
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      processors: [tail_sampling, batch]
+      exporters: [otlp_grpc/jaeger]

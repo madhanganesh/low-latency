@@ -1,0 +1,10 @@
+[package]
+name = "mock-exchange"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+protocol.workspace = true
+bench-common.workspace = true
+anyhow.workspace = true
+clap.workspace = true

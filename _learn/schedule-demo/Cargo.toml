@@ -1,0 +1,7 @@
+[package]
+name = "schedule-demo"
+version = "0.1.0"
+edition = "2024"
+
+# Standalone: not part of the main workspace in the repo root.
+[workspace]

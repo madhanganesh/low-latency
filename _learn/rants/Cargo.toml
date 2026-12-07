@@ -1,0 +1,6 @@
+[package]
+name = "rants"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
